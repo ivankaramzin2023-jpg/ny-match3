@@ -1560,29 +1560,39 @@ class Match3Game {
     }
 
     closeApp() {
-        // 1. Telegram WebApp Close
+        // 1. Telegram WebApp Close (only acts inside real Telegram Mini App)
         try {
             if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.close === 'function') {
                 window.Telegram.WebApp.close();
-                return;
             }
         } catch (e) {
             console.warn('Telegram WebApp close error:', e);
         }
 
-        // 2. Standard browser close
+        // 2. Standard browser close (works in popups / some webviews)
         try {
             window.close();
         } catch (e) {
             console.warn('window.close() failed:', e);
         }
 
-        // 3. Fallback for non-script opened tabs
+        // 3. Fallback if browser/webview blocks programmatic tab closing
         setTimeout(() => {
-            try {
-                window.location.href = 'about:blank';
-            } catch (e) {}
-        }, 150);
+            if (window.history.length > 1) {
+                try {
+                    window.history.back();
+                } catch (e) {}
+            }
+            const cardContent = document.querySelector('.exit-card-content');
+            if (cardContent) {
+                cardContent.innerHTML = `
+                    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;text-align:center;padding:10px;">
+                        <h2 style="font-family:'Suisse Intl',Rubik,sans-serif;font-weight:800;color:#05449A;font-size:21px;margin:0 0 8px 0;">Игра завершена!</h2>
+                        <p style="font-family:'Suisse Intl',Rubik,sans-serif;font-weight:400;color:#05449A;font-size:14px;line-height:1.4;margin:0;">Бонусы сохранены. Теперь вы можете закрыть это окно.</p>
+                    </div>
+                `;
+            }
+        }, 300);
     }
 
     /* -------------------------------------------------------------
@@ -1760,18 +1770,18 @@ class Match3Game {
 
         // Screen 5: Exit button (Telegram WebApp / browser close)
         if (this.btnExitGame) {
+            let exitTriggered = false;
             const handleExit = (e) => {
                 if (e) {
                     try { e.preventDefault(); } catch(err) {}
                     try { e.stopPropagation(); } catch(err) {}
                 }
+                if (exitTriggered) return;
+                exitTriggered = true;
                 this.closeApp();
             };
-            this.btnExitGame.onclick = handleExit;
-            this.btnExitGame.ontouchend = handleExit;
             this.btnExitGame.addEventListener('click', handleExit);
             this.btnExitGame.addEventListener('touchend', handleExit);
-            this.btnExitGame.addEventListener('pointerup', handleExit);
         }
 
         if (this.btnRetryGame) {
