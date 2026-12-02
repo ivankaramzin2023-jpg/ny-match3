@@ -353,73 +353,62 @@ body {
 .tg-alert-overlay {
     position: absolute;
     inset: 0;
-    background: rgba(10, 45, 90, 0.42);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    z-index: 80;
+    background: rgba(10, 45, 90, 0.35);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 20px;
-    z-index: 80;
-    animation: fadeInScreen 0.22s ease-out;
+    pointer-events: auto;
+    animation: fadeInScreen 0.22s ease-out forwards;
 }
 
 .tg-alert-card {
-    width: min(326px, 88vw);
-    background: linear-gradient(180deg, rgba(246, 251, 255, 0.98) 0%, rgba(216, 239, 255, 0.98) 100%);
-    border: 2px solid rgba(255, 255, 255, 0.95);
-    border-radius: 26px;
-    padding: 22px 20px 18px;
+    width: min(326px, 84vw);
+    background: linear-gradient(180deg, #F0F8FF 0%, #D4ECFF 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.9);
+    border-radius: 30px;
+    padding: 28px 22px 22px;
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-    gap: 12px;
-    box-shadow: 0 18px 42px rgba(10, 45, 90, 0.28), inset 0 2px 6px rgba(255, 255, 255, 0.9);
-}
-
-.tg-alert-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: linear-gradient(180deg, #5BB7FF 0%, #2B84EA 100%);
-    color: #FFFFFF;
-    font-size: 22px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 6px 14px rgba(43, 132, 234, 0.32);
+    gap: 18px;
+    box-shadow: 0 14px 30px rgba(10, 45, 90, 0.22);
 }
 
 .tg-alert-text {
-    font-family: 'Suisse Intl', 'Rubik', sans-serif;
-    font-weight: 600;
-    font-size: 15px;
+    font-family: 'Suisse Intl', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-weight: 500;
+    font-size: clamp(14.5px, 4vw, 16px);
     line-height: 1.38;
+    letter-spacing: -0.02em;
     color: #05449A;
     margin: 0;
 }
 
 .tg-alert-btn {
     width: 100%;
-    height: 46px;
-    margin-top: 4px;
+    height: 52px;
     border: none;
-    border-radius: 16px;
-    background: linear-gradient(180deg, #FF5A52 0%, #E02F26 100%);
+    border-radius: 18px;
+    background: linear-gradient(90deg, #EB7474 0%, #DE2814 100%);
     color: #FFFFFF;
     font-family: 'Suisse Intl', 'Rubik', sans-serif;
     font-weight: 800;
-    font-size: 15px;
+    font-size: 16px;
     letter-spacing: 0.4px;
+    text-transform: uppercase;
     cursor: pointer;
-    box-shadow: 0 6px 16px rgba(224, 47, 38, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+    box-shadow: 0 6px 16px rgba(222, 40, 20, 0.28);
     transition: transform 0.12s ease, filter 0.12s ease;
     -webkit-tap-highlight-color: transparent;
 }
 
 .tg-alert-btn:active {
-    transform: scale(0.97);
+    transform: scale(0.96);
     filter: brightness(0.95);
 }
 

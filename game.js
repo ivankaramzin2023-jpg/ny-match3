@@ -193,8 +193,12 @@ class Match3Game {
         try {
             const params = new URLSearchParams(window.location.search);
             const rawParam = params.get('telegram_id');
-            if (rawParam && /^\d+$/.test(rawParam.trim())) {
-                return Number(rawParam.trim());
+            if (rawParam) {
+                const trimmed = rawParam.trim();
+                if (/^\d+$/.test(trimmed)) {
+                    const num = Number(trimmed);
+                    if (Number.isSafeInteger(num) && num > 0) return num;
+                }
             }
         } catch (e) {
             console.warn('URL telegram_id parse error:', e);
@@ -1719,6 +1723,11 @@ class Match3Game {
         if (this.tgAlertCloseBtn && this.tgAlertModal) {
             this.tgAlertCloseBtn.addEventListener('click', () => {
                 this.tgAlertModal.classList.add('hidden');
+            });
+            this.tgAlertModal.addEventListener('click', (e) => {
+                if (e.target === this.tgAlertModal) {
+                    this.tgAlertModal.classList.add('hidden');
+                }
             });
         }
 
