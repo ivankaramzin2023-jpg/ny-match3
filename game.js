@@ -13,7 +13,8 @@ const GAME_CONFIG = {
     maxScore: 1000,
     gameDuration: 60,
     idleHintDuration: 5.0,
-    bonusApiUrl: ''
+    bonusApiUrl: 'https://dashboard.fstrk.io/api/partners/push-messages/',
+    bonusBotKey: '9MJzhiPOFihSJUcaTLynQ8GTC5vgfwzJ3y8v1zh721vzQ64qv17ikGR4T6e5yopTUjLdQMHxG1ktEEKYdrRlHQ'
 };
 
 const RULES_DATA = [
@@ -253,12 +254,18 @@ class Match3Game {
         }
         const payload = this.buildBonusPayload(scoreValue);
         try {
-            await fetch(GAME_CONFIG.bonusApiUrl, {
+            const response = await fetch(GAME_CONFIG.bonusApiUrl, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    'bot-key': GAME_CONFIG.bonusBotKey
+                },
                 body: JSON.stringify(payload),
                 keepalive: true
             });
+            if (!response.ok) {
+                console.warn('Bonus submit HTTP error:', response.status);
+            }
         } catch (e) {
             console.warn('Bonus submit error:', e);
         }
