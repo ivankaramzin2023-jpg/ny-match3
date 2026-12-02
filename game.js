@@ -12,7 +12,8 @@ const GAME_CONFIG = {
     foodTypesCount: 6,
     maxScore: 1000,
     gameDuration: 60,
-    idleHintDuration: 5.0
+    idleHintDuration: 5.0,
+    bonusApiUrl: ''
 };
 
 const RULES_DATA = [
@@ -137,6 +138,11 @@ class Match3Game {
         this.maxAttempts = 3;
         this.attemptsUsed = 0;
         this.bestScore = 0;
+        this.bonusClaimed = false;
+
+        // Missing telegram_id alert modal
+        this.tgAlertModal = document.getElementById('tgAlertModal');
+        this.tgAlertCloseBtn = document.getElementById('tgAlertCloseBtn');
 
         this.bgSky = document.getElementById('bgSky');
         this.bgGame = document.getElementById('bgGame');
@@ -161,12 +167,16 @@ class Match3Game {
             }
         }
 
+        // Resolve telegram_id from URL query (?telegram_id=...) or Telegram WebApp fallback
+        this.telegramId = this.resolveTelegramId();
+
         // Init
         this.initGridArray();
         this.loadAssets();
         this.initSnowflakes();
         this.handleResize();
         this.bindEvents();
+        this.checkTelegramIdAlert();
 
         // Start loops
         this.snowLoop = this.snowLoop.bind(this);
@@ -174,6 +184,80 @@ class Match3Game {
 
         this.gameLoop = this.gameLoop.bind(this);
         requestAnimationFrame(this.gameLoop);
+    }
+
+    /* -------------------------------------------------------------
+       0. Telegram ID & Bonus Contract Helpers
+       ------------------------------------------------------------- */
+    resolveTelegramId() {
+        try {
+            const params = new URLSearchParams(window.location.search);
+            const rawParam = params.get('telegram_id');
+            if (rawParam && /^\d+$/.test(rawParam.trim())) {
+                return Number(rawParam.trim());
+            }
+        } catch (e) {
+            console.warn('URL telegram_id parse error:', e);
+        }
+
+        try {
+            const webAppUserId = window.Telegram &&
+                window.Telegram.WebApp &&
+                window.Telegram.WebApp.initDataUnsafe &&
+                window.Telegram.WebApp.initDataUnsafe.user &&
+                window.Telegram.WebApp.initDataUnsafe.user.id;
+            if (webAppUserId && /^\d+$/.test(String(webAppUserId))) {
+                return Number(webAppUserId);
+            }
+        } catch (e) {
+            console.warn('Telegram WebApp user id read error:', e);
+        }
+
+        return null;
+    }
+
+    checkTelegramIdAlert() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('testResult') || params.has('testExit')) return;
+
+        if (!this.telegramId && this.tgAlertModal) {
+            this.tgAlertModal.classList.remove('hidden');
+        }
+    }
+
+    buildBonusPayload(scoreValue) {
+        return {
+            chat: {
+                telegram_id: this.telegramId
+            },
+            content: {
+                type: 'NODE',
+                node: {
+                    name: 'Уровень 3 Начислили бонусы'
+                },
+                get_params: {
+                    ball_2027: String(scoreValue)
+                }
+            },
+            is_force: true
+        };
+    }
+
+    async submitBonusResult(scoreValue) {
+        if (!this.telegramId || !GAME_CONFIG.bonusApiUrl) {
+            return;
+        }
+        const payload = this.buildBonusPayload(scoreValue);
+        try {
+            await fetch(GAME_CONFIG.bonusApiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+                keepalive: true
+            });
+        } catch (e) {
+            console.warn('Bonus submit error:', e);
+        }
     }
 
     /* -------------------------------------------------------------
@@ -1631,6 +1715,13 @@ class Match3Game {
             }, { passive: true });
         }
 
+        // Missing telegram_id alert modal close
+        if (this.tgAlertCloseBtn && this.tgAlertModal) {
+            this.tgAlertCloseBtn.addEventListener('click', () => {
+                this.tgAlertModal.classList.add('hidden');
+            });
+        }
+
         // Screen 4: Results screen buttons 
         if (this.btnClaimBonus) {
             const handleClaim = (e) => {
@@ -1638,6 +1729,10 @@ class Match3Game {
                     try { e.preventDefault(); } catch(err) {}
                     try { e.stopPropagation(); } catch(err) {}
                 }
+                if (this.bonusClaimed) return;
+                this.bonusClaimed = true;
+                const finalScore = this.bestScore > 0 ? this.bestScore : this.score;
+                this.submitBonusResult(finalScore);
                 this.showExitScreen();
             };
             this.btnClaimBonus.onclick = handleClaim;
